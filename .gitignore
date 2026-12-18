@@ -4,3 +4,10 @@ build/
 .env
 .DS_Store
 *.log
+
+# Python virtual envs
+aenv/
+venv/
+.venv/
+__pycache__/
+*.pyc
