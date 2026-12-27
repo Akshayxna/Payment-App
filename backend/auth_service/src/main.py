@@ -5,13 +5,19 @@ from .models import UserCreate, User, Token
 from .auth import create_access_token, verify_password, get_password_hash
 from .database import get_user_collection
 from common.logging_config import setup_logging
+from prometheus_fastapi_instrumentator import Instrumentator
 import logging
 import uuid
 
 # Setup logging
 logger = setup_logging("auth_service")
 
+
+
+
 app = FastAPI()
+
+Instrumentator().instrument(app).expose(app)
 
 # CORS configuration
 app.add_middleware(

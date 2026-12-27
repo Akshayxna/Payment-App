@@ -11,3 +11,5 @@ cryptography==41.0.7
 passlib
 python-logstash
 python-json-logger
+prometheus-fastapi-instrumentator
+
