@@ -13,3 +13,4 @@ python-logstash
 python-json-logger
 slowapi
 aioredis
+prometheus-fastapi-instrumentator
