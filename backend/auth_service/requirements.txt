@@ -13,3 +13,4 @@ python-logstash
 python-json-logger
 prometheus-fastapi-instrumentator
 
+bcrypt==4.0.1
