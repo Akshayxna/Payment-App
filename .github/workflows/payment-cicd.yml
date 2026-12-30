@@ -52,6 +52,9 @@ jobs:
   build-and-push:
     name: Build & Push (${{ matrix.name }})
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     needs: [sonarqube-backend, sonarqube-frontend]
     
     strategy:
@@ -101,12 +104,36 @@ jobs:
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
-          push: true
+          load: true
+          push: false
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.name }}:${{ github.sha }}
             ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.name }}:latest
             ${{ secrets.NEXUS_URL }}/${{ secrets.NEXUS_REPO }}/${{ matrix.name }}:${{ github.sha }}
             ${{ secrets.NEXUS_URL }}/${{ secrets.NEXUS_REPO }}/${{ matrix.name }}:latest
+
+      - name: Run Trivy vulnerability scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          uses: github/codeql-action/upload-sarif@v3
+          image-ref: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.name }}:${{ github.sha }}
+          format: sarif
+          output: trivy-result.sarif
+          exit-code: '0'          
+          ignore-unfixed: true
+          severity: 'CRITICAL,HIGH'
+
+      - name: Upload trivy scan result to github security tab
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-results.sarif
+
+      - name: Push images to Docker Hub & Nexus
+        run: |
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.name }}:${{ github.sha }}
+          docker push ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.name }}:latest
+          docker push ${{ secrets.NEXUS_URL }}/${{ secrets.NEXUS_REPO }}/${{ matrix.name }}:${{ github.sha }}
+          docker push ${{ secrets.NEXUS_URL }}/${{ secrets.NEXUS_REPO }}/${{ matrix.name }}:latest
 
   deploy-ec2:
     name: Deploy to EC2
