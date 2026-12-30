@@ -56,11 +56,11 @@ jobs:
     strategy:
       matrix:
         include:
-          - dir: backend/auth_service
+          - dir: backend/auth_service/Dockerfile
             name: backend-auth
-          - dir: backend/payment_service
+          - dir: backend/payment_service/Dockerfile
             name: backend-payment
-          - dir: frontend
+          - dir: frontend/Dockerfile
             name: frontend
     steps:
       - uses: actions/checkout@v4
@@ -86,7 +86,7 @@ jobs:
 
       - name: Log in to Nexus
         uses: docker/login-action@v3
-        with:
+        with:i
           registry: ${{ secrets.NEXUS_URL }}
           username: ${{ secrets.NEXUS_USERNAME }}
           password: ${{ secrets.NEXUS_PASSWORD }}
