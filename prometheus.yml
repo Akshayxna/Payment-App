@@ -1,3 +1,5 @@
+# prometheus yaml file for monitoring 
+
 global:
   scrape_interval: 15s
 
